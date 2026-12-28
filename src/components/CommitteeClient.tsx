@@ -1,26 +1,36 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { committeeGroups } from "@/data/committee";
+
+export interface CommitteeGroupProp {
+  title: string;
+  layout?: "single" | "wide";
+  members: { name: string; affiliation: string }[];
+}
 
 const fullWidthGroups = ["International Advisors", "Technical Committee Members"];
 
-export default function CommitteeClient() {
+export default function CommitteeClient({
+  groups = [],
+}: {
+  groups?: CommitteeGroupProp[];
+}) {
   const [query, setQuery] = useState("");
 
-  const totalGroups = committeeGroups.length;
+  const safeGroups = Array.isArray(groups) ? groups : [];
+  const totalGroups = safeGroups.length;
   const totalMembers = useMemo(
-    () => committeeGroups.reduce((sum, g) => sum + g.members.length, 0),
-    []
+    () => safeGroups.reduce((sum, g) => sum + (g.members?.length ?? 0), 0),
+    [safeGroups]
   );
 
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return committeeGroups;
-    return committeeGroups
+    if (!q) return safeGroups;
+    return safeGroups
       .map((g) => ({
         ...g,
-        members: g.members.filter(
+        members: (g.members ?? []).filter(
           (m) =>
             m.name.toLowerCase().includes(q) ||
             m.affiliation.toLowerCase().includes(q) ||
@@ -28,14 +38,16 @@ export default function CommitteeClient() {
         ),
       }))
       .filter((g) => g.members.length > 0);
-  }, [query]);
+  }, [safeGroups, query]);
 
-  const showingCount = filteredGroups.reduce((s, g) => s + g.members.length, 0);
+  const showingCount = filteredGroups.reduce(
+    (s, g) => s + g.members.length,
+    0
+  );
 
   return (
     <main className="relative z-10 py-10 sm:py-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-        {/* Compact Count + Search Bar */}
         <div className="max-w-3xl mx-auto mb-8 sm:mb-10 glass rounded-full px-4 sm:px-5 py-2 border border-primary-400/30 shadow-[0_10px_35px_rgba(0,0,0,0.45)] flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2 shrink-0">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-500/15 border border-primary-400/30 text-[11px] sm:text-xs font-semibold text-primary-200">
@@ -91,18 +103,19 @@ export default function CommitteeClient() {
           </p>
         )}
 
-        {/* Exact original committee grid */}
         {filteredGroups.length === 0 ? (
           <div className="glass rounded-2xl p-10 text-center max-w-md mx-auto border border-white/10">
             <p className="text-gray-300 text-sm sm:text-base">
-              No committee members found for &ldquo;{query}&rdquo;.
+              No committee members found{query ? ` for "${query}"` : ""}.
             </p>
-            <button
-              onClick={() => setQuery("")}
-              className="mt-4 px-4 py-1.5 rounded-full bg-primary-600/30 hover:bg-primary-600/50 border border-primary-400/40 text-xs text-primary-200 font-semibold"
-            >
-              Clear search
-            </button>
+            {query && (
+              <button
+                onClick={() => setQuery("")}
+                className="mt-4 px-4 py-1.5 rounded-full bg-primary-600/30 hover:bg-primary-600/50 border border-primary-400/40 text-xs text-primary-200 font-semibold"
+              >
+                Clear search
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid gap-6 sm:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
@@ -134,7 +147,9 @@ export default function CommitteeClient() {
                   >
                     {group.members.map((m, i) => (
                       <li key={`${m.name}-${i}`} className="text-xs sm:text-sm">
-                        <strong className="text-white block font-medium">{m.name}</strong>
+                        <strong className="text-white block font-medium">
+                          {m.name}
+                        </strong>
                         <span className="text-gray-400 text-[11px] sm:text-xs">
                           {m.affiliation}
                         </span>

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import AnimatedLogo from "./AnimatedLogo";
+import { setYearAction } from "@/app/actions/year";
 
 const navLinks = [
   { href: "/#about", label: "About" },
@@ -12,9 +13,18 @@ const navLinks = [
   { href: "/#authors", label: "For Authors" },
 ];
 
-export default function Navbar() {
+export default function Navbar({
+  years,
+  currentYear,
+}: {
+  years: number[];
+  currentYear: number;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [yearOpen, setYearOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -22,10 +32,25 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close mobile menu on route/hash change
   useEffect(() => {
+    if (!yearOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setYearOpen(false);
+      }
+    };
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [yearOpen]);
+
+  const handleYearChange = (year: number) => {
+    setYearOpen(false);
     setOpen(false);
-  }, []);
+    if (year === currentYear) return;
+    startTransition(() => {
+      setYearAction(year);
+    });
+  };
 
   return (
     <nav
@@ -36,44 +61,119 @@ export default function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-10 flex justify-between items-center gap-3">
         {/* Brand */}
         <Link href="/" className="flex items-center space-x-2 group shrink-0 whitespace-nowrap">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-primary-500/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <AnimatedLogo
-              size={36}
-              className="relative text-primary-400 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 md:w-[42px] md:h-[42px]"
-            />
-          </div>
-          <span className="font-display font-extrabold text-lg sm:text-xl md:text-2xl xl:text-3xl tracking-tight relative">
-            <span className="text-white group-hover:text-primary-100 transition-colors duration-300">TGen</span>
-            <span className="bg-gradient-to-r from-primary-400 via-secondary to-primary-400 bg-[length:200%_100%] bg-clip-text text-transparent animate-shimmer">AI</span>
-            <span className="ml-1 text-primary-300 group-hover:text-secondary transition-colors duration-300">2027</span>
-            <span className="absolute -bottom-1 left-0 h-[2px] w-0 group-hover:w-full bg-gradient-to-r from-primary-400 via-secondary to-primary-400 transition-all duration-500 rounded-full" />
+          <AnimatedLogo
+            size={36}
+            className="text-primary-400 transition-transform duration-500 group-hover:scale-110 md:w-[42px] md:h-[42px]"
+          />
+          <span className="font-display font-extrabold text-lg sm:text-xl md:text-2xl xl:text-3xl tracking-tight">
+            <span className="text-white">TGen</span>
+            <span className="bg-gradient-to-r from-primary-400 via-secondary to-primary-400 bg-clip-text text-transparent">
+              AI
+            </span>
+            <span className="ml-1 text-primary-300">{currentYear}</span>
           </span>
         </Link>
 
-        {/* Desktop links */}
+        {/* Desktop Nav */}
         <div className="hidden lg:flex items-center space-x-4 xl:space-x-6 text-sm xl:text-base font-medium whitespace-nowrap">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-gray-300 hover:text-white transition-colors">
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-gray-300 hover:text-white transition-colors"
+            >
               {link.label}
             </Link>
           ))}
 
-          <div className="relative group">
+          {/* Year Dropdown — trigger shows selected year */}
+          <div ref={dropdownRef} className="relative">
             <button
               type="button"
-              className="flex items-center space-x-1 text-gray-300 hover:text-white transition-colors text-sm xl:text-base font-medium px-2 py-1.5 rounded-lg hover:bg-white/5"
+              disabled={pending}
+              onClick={(e) => {
+                e.stopPropagation();
+                setYearOpen((v) => !v);
+              }}
+              className={`flex items-center gap-1.5 text-sm xl:text-base font-semibold tracking-wide transition-colors px-2 py-1.5 rounded-lg hover:bg-white/5 ${
+                yearOpen ? "text-white" : "text-gray-300 hover:text-white"
+              }`}
+              aria-haspopup="listbox"
+              aria-expanded={yearOpen}
             >
-              <span>2027</span>
-              <svg className="w-4 h-4 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <span>TGenAI {currentYear}</span>
+              <svg
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  yearOpen ? "rotate-180" : ""
+                }`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
-            <div className="absolute top-full right-0 mt-2 w-40 glass rounded-xl overflow-hidden shadow-xl border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
-              <div className="px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer">2027</div>
-              <div className="px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer">2028</div>
-              <div className="px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer">2029</div>
-            </div>
+
+            {yearOpen && (
+              <div
+                className="absolute top-full right-0 mt-2 w-52 rounded-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.65)] border border-primary-400/30 bg-[#0b1328]/95 backdrop-blur-md z-[60]"
+                role="listbox"
+              >
+                <div className="px-4 py-2 border-b border-white/10">
+                  <p className="text-[10px] uppercase tracking-widest text-primary-300 font-bold">
+                    TGenAI Series
+                  </p>
+                </div>
+
+                <div className="py-1">
+                  {years.map((y) => {
+                    const active = y === currentYear;
+                    return (
+                      <button
+                        key={y}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleYearChange(y);
+                        }}
+                        className={`w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium transition-colors ${
+                          active
+                            ? "bg-primary-600/30 text-white"
+                            : "text-gray-300 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="text-white font-display font-bold">TGenAI</span>
+                          <span className="text-primary-300">{y}</span>
+                        </span>
+                        {active && (
+                          <svg
+                            className="w-4 h-4 text-secondary"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2.5}
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <Link
@@ -109,46 +209,60 @@ export default function Navbar() {
       </div>
 
       {/* Mobile menu */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ${
-          open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="container mx-auto px-4 sm:px-6 pb-4 flex flex-col space-y-1 text-sm font-medium">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="px-3 py-2.5 text-gray-300 flex items-center justify-between border-t border-white/10 mt-2 pt-3">
-            <span>Year: 2027</span>
-            <div className="flex gap-2">
-              <span className="px-2 py-1 rounded bg-primary-600/30 text-primary-200 text-xs">2027</span>
-              <span className="px-2 py-1 rounded bg-white/5 text-gray-400 text-xs">2028</span>
-              <span className="px-2 py-1 rounded bg-white/5 text-gray-400 text-xs">2029</span>
+      {open && (
+        <div className="lg:hidden mt-3">
+          <div className="container mx-auto px-4 sm:px-6 pb-4 flex flex-col space-y-1 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div className="px-3 py-2.5 text-gray-300 border-t border-white/10 mt-2 pt-3">
+              <p className="text-[11px] uppercase tracking-widest text-primary-300 font-bold mb-2">
+                TGenAI Series
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {years.map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => handleYearChange(y)}
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      y === currentYear
+                        ? "bg-primary-600 text-white shadow-[0_0_12px_rgba(37,99,235,0.6)]"
+                        : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10"
+                    }`}
+                  >
+                    TGenAI {y}
+                  </button>
+                ))}
+              </div>
             </div>
+
+            <Link
+              href="/#authors"
+              onClick={() => setOpen(false)}
+              className="mt-2 text-center bg-primary-600 hover:bg-primary-500 text-white px-5 py-2.5 rounded-full font-semibold shadow-[0_0_15px_rgba(37,99,235,0.5)]"
+            >
+              Submit Paper
+            </Link>
+            <Link
+              href="/#registration"
+              onClick={() => setOpen(false)}
+              className="text-center text-gray-300 hover:text-white border border-white/20 hover:border-white/40 px-5 py-2.5 rounded-full"
+            >
+              Register Now
+            </Link>
           </div>
-          <Link
-            href="/#authors"
-            onClick={() => setOpen(false)}
-            className="mt-2 text-center bg-primary-600 hover:bg-primary-500 text-white px-5 py-2.5 rounded-full font-semibold shadow-[0_0_15px_rgba(37,99,235,0.5)]"
-          >
-            Submit Paper
-          </Link>
-          <Link
-            href="/#registration"
-            onClick={() => setOpen(false)}
-            className="text-center text-gray-300 hover:text-white border border-white/20 hover:border-white/40 px-5 py-2.5 rounded-full"
-          >
-            Register Now
-          </Link>
         </div>
-      </div>
+      )}
     </nav>
   );
 }

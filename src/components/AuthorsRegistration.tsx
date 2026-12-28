@@ -1,61 +1,66 @@
-const paperTypes = [
-  {
-    num: "01",
-    label: "Full Papers",
-    text: "Submissions should be between 12 and 15 pages long including figures and references. Additional pages will be charged.",
-  },
-];
+export interface SubmissionGuidelineProp {
+  num: string;
+  label: string;
+  text: string;
+}
 
-const fees = [
-  { cat: "Author (Academia)", early: "$250", regular: "$350" },
-  { cat: "Author (Industry)", early: "$400", regular: "$550" },
-  { cat: "Student Author", early: "$100", regular: "$150" },
-  { cat: "Non-Author Attendee", early: "$100", regular: "$200" },
-];
+export interface RegistrationFeeProp {
+  category: string;
+  early_bird: string;
+  regular: string;
+}
 
-const hotels = [
-  {
-    name: "Radisson Blu Dhaka Water Garden",
-    info: "Airport Road • Approx. 15–30 min drive",
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Dhaka+Water+Garden",
-    webUrl:
-      "https://www.radissonhotels.com/en-us/hotels/radisson-blu-dhaka-water-garden",
-  },
-  {
-    name: "Dhaka Regency Hotel & Resort",
-    info: "Nikunja • Approx. 10–25 min drive",
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Dhaka+Regency+Hotel+%26+Resort",
-    webUrl: "https://dhakaregency.com/",
-  },
-  {
-    name: "Le Méridien Dhaka",
-    info: "Airport Road • Approx. 15–30 min drive",
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Le+M%C3%A9ridien+Dhaka",
-    webUrl:
-      "https://www.marriott.com/en-us/hotels/dacmd-le-meridien-dhaka/overview/",
-  },
-];
+export interface VenueProp {
+  name: string;
+  address: string;
+  map_embed_url: string;
+  map_link_url: string;
+}
 
-export default function AuthorsRegistration() {
+export interface AccommodationProp {
+  name: string;
+  info: string;
+  map_url: string;
+  website_url: string;
+}
+
+export interface SupportingInstitutionProp {
+  badge: string;
+  heading: string;
+  name: string;
+  location: string;
+  logo_path: string;
+}
+
+export default function AuthorsRegistration({
+  year,
+  submissionGuidelines = [],
+  fees = [],
+  venue,
+  accommodations = [],
+  supportingInstitutions = [],
+}: {
+  year?: number;
+  submissionGuidelines?: SubmissionGuidelineProp[];
+  fees?: RegistrationFeeProp[];
+  venue?: VenueProp | null;
+  accommodations?: AccommodationProp[];
+  supportingInstitutions?: SupportingInstitutionProp[];
+}) {
+  const [host, ...partners] = supportingInstitutions;
+
   return (
     <section
       id="authors"
       className="relative py-12 sm:py-16 bg-white/5 border-t border-white/10 overflow-hidden"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-14">
-        {/* =========================================================
-            PART 1: Information for Authors & Registration Fees
-            Both cards have EXACT equal height (items-stretch + h-full)
-        ========================================================= */}
+        {/* ===== PART 1: Authors + Registration ===== */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           {/* Left: Information for Authors */}
           <div className="glass rounded-2xl p-5 sm:p-6 border border-white/10 relative overflow-hidden h-full flex flex-col justify-between">
             <div>
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary-500/60 to-transparent" />
-
               <h2 className="font-display text-xl sm:text-2xl font-bold mb-4 flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-lg bg-primary-500/20 border border-primary-400/30 flex items-center justify-center text-primary-400 shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,20 +80,22 @@ export default function AuthorsRegistration() {
                   <h3 className="font-display text-sm sm:text-base font-bold text-white mb-2">
                     Paper Submission Information:
                   </h3>
-                  {paperTypes.map((p) => (
-                    <div
-                      key={p.num}
-                      className="flex items-start p-3 rounded-xl bg-white/5 border border-white/10 hover:border-primary-400/40 transition-colors"
-                    >
-                      <span className="flex items-center justify-center font-bold rounded-lg w-6 h-6 mr-2.5 shrink-0 text-xs bg-primary-600/20 text-primary-400">
-                        {p.num}
-                      </span>
-                      <div className="text-xs sm:text-sm">
-                        <strong className="block mb-0.5 text-white">{p.label}:</strong>
-                        {p.text}
+                  <div className="space-y-2.5">
+                    {submissionGuidelines.map((g) => (
+                      <div
+                        key={g.num}
+                        className="flex items-start p-3 rounded-xl bg-white/5 border border-white/10 hover:border-primary-400/40 transition-colors"
+                      >
+                        <span className="flex items-center justify-center font-bold rounded-lg w-6 h-6 mr-2.5 shrink-0 text-xs bg-primary-600/20 text-primary-400">
+                          {g.num}
+                        </span>
+                        <div className="text-xs sm:text-sm">
+                          <strong className="block mb-0.5 text-white">{g.label}:</strong>
+                          {g.text}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
 
                 <div className="rounded-lg p-3 bg-primary-950/40 border border-primary-500/25 flex items-center space-x-2.5">
@@ -101,7 +108,9 @@ export default function AuthorsRegistration() {
             </div>
 
             <div className="pt-4 mt-4 border-t border-white/10">
-              <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5">Paper Format</h3>
+              <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5">
+                Paper Format
+              </h3>
               <p className="text-xs sm:text-sm mb-3">
                 All paper submissions <strong className="text-white">MUST</strong> follow Springer LNCS Proceedings format. Read the official{" "}
                 <a
@@ -142,7 +151,6 @@ export default function AuthorsRegistration() {
           <div id="registration" className="glass rounded-2xl p-5 sm:p-6 border border-white/10 relative overflow-hidden h-full flex flex-col justify-between">
             <div>
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-secondary/60 to-transparent" />
-
               <h2 className="font-display text-xl sm:text-2xl font-bold mb-4 flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-lg bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,9 +171,9 @@ export default function AuthorsRegistration() {
                   </thead>
                   <tbody className="divide-y divide-white/5">
                     {fees.map((f) => (
-                      <tr key={f.cat} className="hover:bg-white/5 transition-colors">
-                        <td className="p-3 text-gray-200 text-xs sm:text-sm font-medium">{f.cat}</td>
-                        <td className="p-3 text-primary-300 font-bold text-xs sm:text-sm">{f.early}</td>
+                      <tr key={f.category} className="hover:bg-white/5 transition-colors">
+                        <td className="p-3 text-gray-200 text-xs sm:text-sm font-medium">{f.category}</td>
+                        <td className="p-3 text-primary-300 font-bold text-xs sm:text-sm">{f.early_bird}</td>
                         <td className="p-3 text-white text-xs sm:text-sm">{f.regular}</td>
                       </tr>
                     ))}
@@ -192,159 +200,211 @@ export default function AuthorsRegistration() {
               <p className="text-xs text-gray-400 leading-relaxed">
                 Concerning paper submissions, conference registrations, or program inquiries, please contact{" "}
                 <a href="/contact-us" className="text-secondary hover:underline font-semibold">
-                  TGenAI 2027 chairs
+                  TGenAI chairs
                 </a>.
               </p>
             </div>
           </div>
         </div>
 
-        {/* =========================================================
-            PART 2: Venue Map & Accommodation (50/50 Full Width)
-        ========================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          {/* Left: Conference Venue */}
-          <div id="venue" className="glass rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col justify-between h-full">
-            <div>
-              <div className="flex items-center gap-2.5 mb-4">
-                <span className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-400/35 flex items-center justify-center text-purple-400 shrink-0">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </span>
+        {/* ===== PART 2: Venue & Accommodation ===== */}
+        {(venue || accommodations.length > 0) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+            {venue && (
+              <div id="venue" className="glass rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col justify-between h-full">
                 <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                    Conference Venue
-                  </h3>
-                  <p className="text-emerald-400 font-semibold text-xs">
-                    American International University-Bangladesh (AIUB)
-                  </p>
-                </div>
-              </div>
-              <p className="text-gray-300 text-xs sm:text-sm mb-4">
-                408/1, Kuratoli, Khilkhet, Dhaka 1229, Bangladesh
-              </p>
-            </div>
-
-            <div className="rounded-xl overflow-hidden border border-white/15 shadow-xl h-56 sm:h-64 w-full bg-dark/80 mb-4">
-              <iframe
-                title="TGenAI 2027 Conference Venue — AIUB"
-                src="https://www.google.com/maps?q=American+International+University-Bangladesh,+408/1+Kuratoli,+Khilkhet,+Dhaka+1229,+Bangladesh&output=embed"
-                className="w-full h-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
-
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=American+International+University-Bangladesh+408/1+Kuratoli+Khilkhet+Dhaka+1229"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary-600/25 hover:bg-primary-600/45 border border-primary-400/40 text-white text-xs sm:text-sm font-semibold transition-all"
-            >
-              Open in Google Maps
-            </a>
-          </div>
-
-          {/* Right: Accommodation */}
-          <div id="accommodation" className="glass rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col justify-between h-full">
-            <div>
-              <div className="flex items-center gap-2.5 mb-4">
-                <span className="w-8 h-8 rounded-lg bg-primary-500/20 border border-primary-400/35 flex items-center justify-center text-primary-400 shrink-0">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                  </svg>
-                </span>
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                    Accommodation
-                  </h3>
-                  <p className="text-gray-400 text-xs">
-                    Suggested hotels near AIUB (drive time varies by traffic).
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {hotels.map((h) => (
-                  <div
-                    key={h.name}
-                    className="rounded-xl p-3 bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-primary-400/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                  >
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <span className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-400/35 flex items-center justify-center text-purple-400 shrink-0">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </span>
                     <div>
-                      <h4 className="font-display font-bold text-white text-xs sm:text-sm">
-                        {h.name}
-                      </h4>
-                      <p className="text-gray-400 text-[11px] mt-0.5">{h.info}</p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={h.mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-md bg-primary-600/80 hover:bg-primary-500 text-white text-[11px] font-semibold transition-colors"
-                      >
-                        Map
-                      </a>
-                      <a
-                        href={h.webUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 text-[11px] font-semibold transition-colors"
-                      >
-                        Website
-                      </a>
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-white">Conference Venue</h3>
+                      <p className="text-emerald-400 font-semibold text-xs">{venue.name}</p>
                     </div>
                   </div>
-                ))}
+                  <p className="text-gray-300 text-xs sm:text-sm mb-4">{venue.address}</p>
+                </div>
+
+                <div className="rounded-xl overflow-hidden border border-white/15 shadow-xl h-56 sm:h-64 w-full bg-dark/80 mb-4">
+                  <iframe
+                    title="TGenAI Conference Venue"
+                    src={venue.map_embed_url}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                </div>
+
+                <a
+                  href={venue.map_link_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary-600/25 hover:bg-primary-600/45 border border-primary-400/40 text-white text-xs sm:text-sm font-semibold transition-all"
+                >
+                  Open in Google Maps
+                </a>
               </div>
+            )}
+
+            {accommodations.length > 0 && (
+              <div id="accommodation" className="glass rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col justify-between h-full">
+                <div>
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <span className="w-8 h-8 rounded-lg bg-primary-500/20 border border-primary-400/35 flex items-center justify-center text-primary-400 shrink-0">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-white">Accommodation</h3>
+                      <p className="text-gray-400 text-xs">
+                        Suggested hotels near venue (drive time varies by traffic).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {accommodations.map((h) => (
+                      <div
+                        key={h.name}
+                        className="rounded-xl p-3 bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-primary-400/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                      >
+                        <div>
+                          <h4 className="font-display font-bold text-white text-xs sm:text-sm">{h.name}</h4>
+                          <p className="text-gray-400 text-[11px] mt-0.5">{h.info}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <a
+                            href={h.map_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded-md bg-primary-600/80 hover:bg-primary-500 text-white text-[11px] font-semibold transition-colors"
+                          >
+                            Map
+                          </a>
+                          <a
+                            href={h.website_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-200 text-[11px] font-semibold transition-colors"
+                          >
+                            Website
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="text-center text-gray-500 text-[10px] sm:text-[11px] mt-4 leading-relaxed">
+                  Note: Participants book accommodation independently. Any negotiated conference rates (if available) will be announced here.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ===== PART 3: Sponsors & Partners ===== */}
+        {supportingInstitutions.length > 0 && (
+          <div className="pt-8 border-t border-white/10">
+            {/* Header */}
+            <div className="text-center mb-8 sm:mb-10">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-primary-300 font-bold mb-1">
+                Sponsors &amp; Partners
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-gradient">
+                Supporting TGenAI {year ?? ""}
+              </h3>
             </div>
 
-            <p className="text-center text-gray-500 text-[10px] sm:text-[11px] mt-4 leading-relaxed">
-              Note: Participants book accommodation independently. Any negotiated conference rates (if available) will be announced here.
-            </p>
-          </div>
-        </div>
-
-        {/* =========================================================
-            PART 3: Supporting TGenAI 2027 — AIUB Only
-        ========================================================= */}
-        <div className="pt-6 border-t border-white/10">
-          <div className="text-center mb-6">
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-400 font-semibold mb-0.5">
-              Supporting TGenAI 2027
-            </p>
-            <h3 className="font-display text-2xl sm:text-3xl font-bold text-gradient">
-              Organized &amp; Supported By
-            </h3>
-          </div>
-
-          <div className="glass rounded-2xl p-6 sm:p-10 text-center relative overflow-hidden border border-primary-400/30 hover:border-primary-400/60 transition-all max-w-2xl mx-auto">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-400 via-secondary to-primary-400" />
-            <p className="text-[11px] sm:text-xs font-bold text-primary-300 uppercase tracking-widest mb-4">
-              Host &amp; Collaborating Institution
-            </p>
-
-            <div className="bg-white/95 rounded-2xl px-8 sm:px-12 py-5 sm:py-6 shadow-xl inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/aiub.png"
-                alt="AIUB Logo"
-                className="h-16 sm:h-20 w-auto object-contain shrink-0"
-              />
-              <div className="text-center sm:text-left">
-                <span className="font-display text-lg sm:text-2xl font-extrabold text-[#0b3c87] block leading-tight">
-                  American International University-Bangladesh
-                </span>
-                <span className="text-xs sm:text-sm font-semibold text-[#1d4ed8] tracking-wide block mt-1">
-                  AIUB · Dhaka, Bangladesh
-                </span>
+            {/* Host card */}
+            {host && (
+              <div className="glass rounded-3xl p-6 sm:p-10 border border-primary-400/40 relative overflow-hidden max-w-3xl mx-auto mb-8 sm:mb-10">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-400 via-secondary to-primary-400" />
+                <p className="text-[10px] sm:text-xs font-bold text-primary-300 uppercase tracking-widest text-center mb-5">
+                  {host.badge}
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8">
+                  <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xl flex items-center justify-center shrink-0">
+                    {host.logo_path ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={host.logo_path}
+                        alt={host.name}
+                        className="h-16 sm:h-20 w-auto object-contain"
+                      />
+                    ) : (
+                      <span className="font-display text-xs text-gray-500">LOGO</span>
+                    )}
+                  </div>
+                  <div className="text-center sm:text-left">
+                    <h4 className="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight">
+                      {host.name}
+                    </h4>
+                    <p className="text-primary-300 text-xs sm:text-sm font-semibold mt-1">
+                      {host.location}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Partner tiles */}
+            {partners.length > 0 && (
+              <>
+                <p className="text-center text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-400 font-semibold mb-4">
+                  In Partnership With
+                </p>
+                <div
+                  className={
+                    partners.length === 1
+                      ? "grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto"
+                      : partners.length === 2
+                      ? "grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto"
+                      : partners.length === 3
+                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto"
+                      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto"
+                  }
+                >
+                  {partners.map((s, i) => (
+                    <div
+                      key={`${s.name}-${i}`}
+                      className="glass rounded-2xl p-5 border border-white/10 hover:border-primary-400/50 hover:-translate-y-0.5 transition-all flex flex-col"
+                    >
+                      <span className="text-[10px] font-bold text-primary-300 uppercase tracking-widest mb-3">
+                        {s.badge}
+                      </span>
+                      <div className="bg-white rounded-xl p-3 sm:p-4 shadow-md flex items-center justify-center h-20 sm:h-24 mb-3">
+                        {s.logo_path ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={s.logo_path}
+                            alt={s.name}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        ) : (
+                          <span className="font-display text-xs text-gray-400 text-center px-2">
+                            {s.name}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-display text-sm sm:text-base font-bold text-white text-center leading-tight">
+                        {s.name}
+                      </p>
+                      <p className="text-gray-400 text-[11px] text-center mt-1">
+                        {s.location}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

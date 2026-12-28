@@ -1,23 +1,16 @@
-export interface CommitteeMember {
-  name: string;
-  affiliation: string;
-}
+import pg from "pg";
+import dotenv from "dotenv";
 
-export interface CommitteeGroup {
-  title: string;
-  members: CommitteeMember[];
-  layout?: "single" | "wide";
-}
+dotenv.config({ path: ".env.local" });
 
-export const committeeGroups: CommitteeGroup[] = [
+const { Client } = pg;
+
+const committeeGroups = [
   {
     title: "Honorary Chairs",
     layout: "single",
     members: [
-      {
-        name: "Carmen Z. Lamagna",
-        affiliation: "American International University-Bangladesh, Bangladesh",
-      },
+      { name: "Carmen Z. Lamagna", affiliation: "American International University-Bangladesh, Bangladesh" },
     ],
   },
   {
@@ -183,9 +176,95 @@ export const committeeGroups: CommitteeGroup[] = [
       { name: "Sharfuddin Mahmood", affiliation: "American International University-Bangladesh, Bangladesh" },
       { name: "Victor Stany Rozario", affiliation: "American International University-Bangladesh, Bangladesh" },
       { name: "Mohaimen-Bin-Noor", affiliation: "American International University-Bangladesh, Bangladesh" },
-       { name: "Md. Al-Amin", affiliation: "American International University-Bangladesh, Bangladesh" },
+      { name: "Md. Al-Amin", affiliation: "American International University-Bangladesh, Bangladesh" },
       { name: "Tanvir Ahmed", affiliation: "American International University-Bangladesh, Bangladesh" },
       { name: "Rifath Mahmud", affiliation: "American International University-Bangladesh, Bangladesh" },
     ],
   },
 ];
+
+async function main() {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS conferences (
+      id SERIAL PRIMARY KEY,
+      year INT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      theme TEXT,
+      dates TEXT,
+      location TEXT,
+      is_active BOOLEAN DEFAULT TRUE,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS committee_groups (
+      id SERIAL PRIMARY KEY,
+      title TEXT UNIQUE NOT NULL,
+      layout TEXT DEFAULT 'single',
+      sort_order INT DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS committee_members (
+      id SERIAL PRIMARY KEY,
+      group_id INT NOT NULL REFERENCES committee_groups(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      affiliation TEXT NOT NULL,
+      sort_order INT DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+
+  await client.query(`CREATE INDEX IF NOT EXISTS idx_members_group ON committee_members(group_id);`);
+  await client.query(`CREATE INDEX IF NOT EXISTS idx_members_name ON committee_members(name);`);
+
+  await client.query(`TRUNCATE committee_members, committee_groups RESTART IDENTITY CASCADE;`);
+
+  let totalMembers = 0;
+  for (let i = 0; i < committeeGroups.length; i++) {
+    const g = committeeGroups[i];
+    const { rows } = await client.query(
+      `INSERT INTO committee_groups (title, layout, sort_order) VALUES ($1,$2,$3) RETURNING id`,
+      [g.title, g.layout ?? "single", i]
+    );
+    const groupId = rows[0].id;
+
+    for (let j = 0; j < g.members.length; j++) {
+      const m = g.members[j];
+      await client.query(
+        `INSERT INTO committee_members (group_id, name, affiliation, sort_order) VALUES ($1,$2,$3,$4)`,
+        [groupId, m.name, m.affiliation, j]
+      );
+      totalMembers++;
+    }
+  }
+
+  await client.query(
+    `INSERT INTO conferences (year, title, theme, dates, location, is_active)
+     VALUES ($1,$2,$3,$4,$5,TRUE) ON CONFLICT (year) DO NOTHING`,
+    [
+      2027,
+      "International Conference on Trends in Generative AI 2027",
+      "Generative AI for Healthcare",
+      "April 09-10, 2027",
+      "Virtual & In-Person",
+    ]
+  );
+
+  console.log(`✅ Seeded ${committeeGroups.length} groups / ${totalMembers} members / 1 conference`);
+  await client.end();
+}
+
+main().catch((e) => {
+  console.error("❌ Seed failed:", e.message);
+  process.exit(1);
+});
