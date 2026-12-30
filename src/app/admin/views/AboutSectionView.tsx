@@ -534,7 +534,7 @@ export function AboutSectionView({
                 placeholder="e.g. M9 5H7a2 2 0..."
                 className="w-full px-3 py-2.5 rounded-xl bg-dark/60 border border-white/10 text-white text-sm font-mono text-xs focus:border-secondary/70 focus:outline-none"
               />
-              {featureDraft.icon_path && (
+              {Boolean(featureDraft.icon_path) && (
                 <div className="mt-2 flex items-center gap-2 text-xs text-gray-400">
                   <span>Preview:</span>
                   <span className="w-8 h-8 rounded-lg bg-primary-500/20 border border-primary-400/30 flex items-center justify-center text-primary-400">

@@ -233,7 +233,7 @@ export function DeadlinesView({
                   required={!draft.label}
                 />
               )}
-              {draft.previous_deadline_date && (
+              {Boolean(draft.previous_deadline_date) && (
                 <p className="text-xs text-gray-500 mt-1">
                   Previous:{" "}
                   <span className="line-through decoration-red-400/80">

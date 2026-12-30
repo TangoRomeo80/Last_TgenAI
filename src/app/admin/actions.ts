@@ -192,22 +192,6 @@ export async function reorderCommitteeGroups(orderedIds: number[]) {
         [i, orderedIds[i]]
       );
     }
-    // footer_description clone — copy from fromYear and replace year text
-    const fromConf = await client.query(
-      "SELECT footer_description FROM conferences WHERE year = $1",
-      [fromYear]
-    );
-    const origFooter = fromConf.rows[0]?.footer_description;
-    if (origFooter) {
-      const updatedFooter = String(origFooter).replace(
-        new RegExp(String(fromYear), "g"),
-        String(toYear)
-      );
-      await client.query(
-        "UPDATE conferences SET footer_description = $1 WHERE year = $2",
-        [updatedFooter, toYear]
-      );
-    }
 
     await client.query("COMMIT");
   } catch (e) {
@@ -409,6 +393,23 @@ export async function cloneConferenceYear(fromYear: number, toYear: number) {
           memberVals
         );
       }
+    }
+
+    // footer_description clone — copy from fromYear and replace year text
+    const fromConf = await client.query(
+      "SELECT footer_description FROM conferences WHERE year = $1",
+      [fromYear]
+    );
+    const origFooter = fromConf.rows[0]?.footer_description;
+    if (origFooter) {
+      const updatedFooter = String(origFooter).replace(
+        new RegExp(String(fromYear), "g"),
+        String(toYear)
+      );
+      await client.query(
+        "UPDATE conferences SET footer_description = $1 WHERE year = $2",
+        [updatedFooter, toYear]
+      );
     }
 
     await client.query("COMMIT");
